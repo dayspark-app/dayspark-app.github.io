@@ -510,7 +510,7 @@
       ? [...visibleActive, ...futureWeeks]
       : visibleActive;
 
-    const renderPersonWeekRow = (key, personData) => {
+    const renderPersonWeekRow = (key, personData, weekPhase) => {
       const pName = (partners[key] && partners[key].name) || key;
       const dotColor = key === 'sasha' ? 'var(--blue)' : 'var(--orange)';
       const bonusCount = personData.status === 'active'
@@ -531,8 +531,12 @@
         const stamps = [];
         for (let i = 1; i <= stats.weeklyTarget; i += 1) {
           const isDone = i <= personData.done;
+          const isMissed = !isDone && weekPhase === 'past';
+          const cls = isDone ? 'is-done' : (isMissed ? 'is-missed' : '');
+          const glyph = isDone ? '✓' : (isMissed ? '–' : '·');
+          const stateText = isDone ? 'выполнена' : (isMissed ? 'пропуск' : 'впереди');
           stamps.push(
-            `<span class="stamp is-${key} ${isDone ? 'is-done' : ''}" aria-label="${escHtml(pName)}: тренировка ${i} ${isDone ? 'выполнена' : 'впереди'}">${isDone ? '✓' : '·'}</span>`
+            `<span class="stamp is-${key} ${cls}" aria-label="${escHtml(pName)}: тренировка ${i} (${stateText})">${glyph}</span>`
           );
         }
         rightHtml = `<div class="stamps-row">${stamps.join('')}</div>`;
@@ -571,8 +575,8 @@
           </div>
 
           <div class="week-partner-rows">
-            ${renderPersonWeekRow('sasha', w.sasha)}
-            ${renderPersonWeekRow('yulia', w.yulia)}
+            ${renderPersonWeekRow('sasha', w.sasha, w.phase)}
+            ${renderPersonWeekRow('yulia', w.yulia, w.phase)}
           </div>
         </article>
       `;

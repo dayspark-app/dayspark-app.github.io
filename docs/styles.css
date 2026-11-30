@@ -896,6 +896,13 @@ body {
   box-shadow: 1.5px 1.5px 0 var(--ink);
 }
 
+.stamp.is-missed {
+  border-style: dashed;
+  border-color: rgba(24, 24, 27, 0.28);
+  background: rgba(24, 24, 27, 0.035);
+  color: rgba(24, 24, 27, 0.4);
+}
+
 .stamp-bonus {
   padding: 0 7px;
   width: auto;
