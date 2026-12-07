@@ -903,6 +903,20 @@ body {
   color: rgba(24, 24, 27, 0.4);
 }
 
+.stamp.is-sick {
+  border-style: dashed;
+  border-color: rgba(22, 101, 52, 0.35);
+  background: #ECFDF5;
+  color: rgba(22, 101, 52, 0.72);
+}
+
+.stamp.is-pause-slot {
+  border-style: dashed;
+  border-color: rgba(161, 98, 7, 0.35);
+  background: #FEF9C3;
+  color: rgba(161, 98, 7, 0.7);
+}
+
 .stamp-bonus {
   padding: 0 7px;
   width: auto;

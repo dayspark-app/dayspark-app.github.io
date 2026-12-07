@@ -384,6 +384,10 @@
 
         if (p.status === 'pause' || p.status === 'sick') {
           st.pausedWeeks += 1;
+          if (p.done > 0) {
+            st.achieved += p.done;
+            st.planned += Math.min(p.done, weeklyTarget);
+          }
           continue;
         }
 
@@ -520,23 +524,52 @@
         ? `<span class="bonus-stars" title="Бонусные тренировки: +${bonusCount}" aria-label="Бонусные тренировки: +${bonusCount}">${'★'.repeat(bonusCount)}</span>`
         : '';
 
+      const SICK_ICON_SVG = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h12v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5v-4z"/><path d="M16 12h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 7c0-1 .8-1.5.8-2.5"/><path d="M12 7c0-1 .8-1.5.8-2.5"/></svg>`;
+
       let rightHtml = '';
-      if (personData.status === 'pause') {
+      if (personData.status === 'pause' && personData.done === 0) {
         const reason = personData.reason ? ` · ${escHtml(personData.reason)}` : '';
         rightHtml = `<span class="status-badge is-pause">☕ Пауза${reason}</span>`;
-      } else if (personData.status === 'sick') {
+      } else if (personData.status === 'sick' && personData.done === 0) {
         const reason = personData.reason ? ` · ${escHtml(personData.reason)}` : '';
         rightHtml = `<span class="status-badge is-sick">🍵 Болезнь${reason}</span>`;
       } else {
         const stamps = [];
         for (let i = 1; i <= stats.weeklyTarget; i += 1) {
           const isDone = i <= personData.done;
-          const isMissed = !isDone && weekPhase === 'past';
-          const cls = isDone ? 'is-done' : (isMissed ? 'is-missed' : '');
-          const glyph = isDone ? '✓' : (isMissed ? '–' : '·');
-          const stateText = isDone ? 'выполнена' : (isMissed ? 'пропуск' : 'впереди');
+          const isSickSlot = !isDone && personData.status === 'sick';
+          const isPauseSlot = !isDone && personData.status === 'pause';
+          const isMissed = !isDone && !isSickSlot && !isPauseSlot && weekPhase === 'past';
+          const cls = isDone
+            ? 'is-done'
+            : isSickSlot
+              ? 'is-sick'
+              : isPauseSlot
+                ? 'is-pause-slot'
+                : isMissed
+                  ? 'is-missed'
+                  : '';
+          const glyph = isDone
+            ? '✓'
+            : isSickSlot
+              ? SICK_ICON_SVG
+              : isPauseSlot
+                ? '·'
+                : isMissed
+                  ? '–'
+                  : '·';
+          const stateText = isDone
+            ? 'выполнена'
+            : isSickSlot
+              ? 'восстановление'
+              : isPauseSlot
+                ? 'пауза'
+                : isMissed
+                  ? 'пропуск'
+                  : 'впереди';
+          const titleAttr = isSickSlot ? ' title="Восстановление — не снижает %"' : '';
           stamps.push(
-            `<span class="stamp is-${key} ${cls}" aria-label="${escHtml(pName)}: тренировка ${i} (${stateText})">${glyph}</span>`
+            `<span class="stamp is-${key} ${cls}"${titleAttr} aria-label="${escHtml(pName)}: тренировка ${i} (${stateText})">${glyph}</span>`
           );
         }
         rightHtml = `<div class="stamps-row">${stamps.join('')}</div>`;
